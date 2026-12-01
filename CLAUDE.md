@@ -17,7 +17,7 @@ The Rust CLI that records every package a repo depends on, its licence and scope
 - **A released preset never changes.** A changed policy is a new `permissive@N`; a licence one repo needs goes in that repo's `[licences.allow]`.
 - **Unknown licences fail closed.** `clarify` entries fix them. An agent never writes an exception: it reports the failing package, and Georg decides.
 - **Parity before replacement.** An adapter change keeps the fixtures' verdicts, or the commit says why they moved.
-- **MSRV is `rust-version = "1.88"`**, and CI proves it. It also steers dependency resolution, on purpose.
+- **MSRV is `rust-version = "1.89"`**, and CI proves it. It also steers dependency resolution, on purpose.
 - **Releasing:** `just release` (knope: check, bump, changelog, rescan the lock, commit, tag; never pushes). Then push the tag and `cargo publish --locked`, and bump the `@vX.Y.Z` pin in `install.yml`. The procedure and its compliance row: `~/rhizomatic-preset/guidance/runbooks/publish-npm-package.md`. Pushing the tag and `cargo publish` are asked for first.
 
 ## Gotchas
