@@ -1,6 +1,6 @@
 # preset-compliance — Claude instructions
 
-The Rust CLI that records every package a repo depends on, its licence and scope, and checks that record against one pinned policy preset. Public, MIT, on crates.io, as release binaries and as the `preset-nz/compliance` action. Every family repo gates through it (`just licences`), this one included. Plan, locked decisions and epics: `~/rhizomatic-preset/guidance/projects/compliance/README.md`. Session state: `~/rhizomatic-preset/guidance/handovers/compliance/handover.md`. Rules shared with the other tools: `../CLAUDE.md`.
+The Rust CLI that records every package a repo depends on, its licence and scope, and checks that record against one pinned policy preset. Public, MIT, on crates.io, as release binaries and as the `preset-nz/compliance` action. Every family repo gates through it (`just licences`), this one included. Plan, locked decisions and epics: `~/rhizomatic-preset/guidance/projects/compliance/README.md`. Session state: `~/rhizomatic-preset/guidance/handovers/compliance/handover.md`. Rules shared with the other tools: `../../CLAUDE.md`.
 
 ## Layout
 
