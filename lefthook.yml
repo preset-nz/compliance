@@ -4,6 +4,8 @@
 pre-commit:
   parallel: true
   commands:
+    arborist-guard:
+      run: if command -v arborist >/dev/null; then arborist guard; fi
     rustfmt:
       glob: "*.rs"
       run: rustfmt --check --edition 2024 {staged_files}
