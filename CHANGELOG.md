@@ -1,3 +1,10 @@
+## 0.1.4 (2026-12-01)
+
+### Fixes
+
+- bump rustls-webpki and webpki-roots for distrusted roots
+- read pnpm 12's two-document lockfile
+
 ## 0.1.3 (2026-10-20)
 
 ### Features

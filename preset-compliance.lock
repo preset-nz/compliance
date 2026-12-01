@@ -6,11 +6,11 @@ version = 1
 [[inputs]]
 path = "Cargo.lock"
 ecosystem = "cargo"
-sha256 = "1d03d1c216b86ef7367fb0b1aba102454ee68630335eaddcc56ab6603cdde459"
+sha256 = "c87af59e92553cd738f1c4895878a7e3c1b10b18b081e358c9c13c3c22fb4d18"
 
 [[inputs]]
 path = "Cargo.toml"
-sha256 = "59028bcbb863dfe27f2c8c3763a0eaf28ea9288f6d4e471280822696bd644e3e"
+sha256 = "2b2fdb9de10337509df027fbd3b82de0c3ddb9980293a29639a6e696c77db71c"
 
 [[packages]]
 ecosystem = "cargo"
