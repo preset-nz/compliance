@@ -102,15 +102,38 @@ struct Fact {
 
 /// Resolve the lockfile into one fact per `name@version`, with the strongest
 /// scope any importer reaches it with.
+///
+/// pnpm 12 writes two YAML documents: first one that pins pnpm itself (its
+/// importers carry only `packageManagerDependencies`), then the project's.
+/// pnpm 11 writes one. Each document is its own graph, so each is walked
+/// alone; pnpm's own document reaches nothing, because the package manager
+/// is not a dependency of the project.
 fn graph(text: &str) -> Result<Vec<Fact>> {
-    let lock: Lockfile = serde_saphyr::from_str(text)?;
-    if !lock.lockfile_version.starts_with('9') {
-        bail!(
-            "pnpm lockfile version {} is not supported; v9 is",
-            lock.lockfile_version
-        );
+    let documents: Vec<Lockfile> = serde_saphyr::from_multiple(text)?;
+    if documents.is_empty() {
+        bail!("the pnpm lockfile is empty");
     }
+    let mut facts: BTreeMap<(String, String), Fact> = BTreeMap::new();
+    for lock in &documents {
+        if !lock.lockfile_version.starts_with('9') {
+            bail!(
+                "pnpm lockfile version {} is not supported; v9 is",
+                lock.lockfile_version
+            );
+        }
+        for fact in document_graph(lock) {
+            let scope = fact.scope;
+            let kept = facts
+                .entry((fact.name.clone(), fact.version.clone()))
+                .or_insert(fact);
+            kept.scope = kept.scope.max(scope);
+        }
+    }
+    Ok(facts.into_values().collect())
+}
 
+/// One lockfile document's facts.
+fn document_graph(lock: &Lockfile) -> Vec<Fact> {
     // Walk snapshots (peer-resolved variants) from every importer.
     let mut best: BTreeMap<String, Scope> = BTreeMap::new();
     let mut queue: VecDeque<(String, Scope)> = VecDeque::new();
@@ -168,7 +191,7 @@ fn graph(text: &str) -> Result<Vec<Fact>> {
             });
         fact.scope = fact.scope.max(scope);
     }
-    Ok(facts.into_values().collect())
+    facts.into_values().collect()
 }
 
 /// The snapshot key a dependency points at, or `None` for workspace links.
@@ -462,5 +485,66 @@ snapshots:
             Some(("@img/sharp-libvips-darwin-arm64", "1.3.3"))
         );
         assert_eq!(split_key("react@19.3.0"), Some(("react", "19.3.0")));
+    }
+
+    /// pnpm 12's layout, trimmed from a real lock: a document pinning pnpm
+    /// itself, then the project's own.
+    const LOCK_PNPM_12: &str = r#"---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    configDependencies: {}
+    packageManagerDependencies:
+      pnpm:
+        specifier: 12.25.1
+        version: 12.25.1
+
+packages:
+
+  pnpm@12.25.1:
+    resolution: {integrity: sha512-x}
+
+snapshots:
+
+  pnpm@12.25.1: {}
+
+---
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      ms:
+        specifier: 2.1.3
+        version: 2.1.3
+
+packages:
+
+  ms@2.1.3:
+    resolution: {integrity: sha512-x}
+
+snapshots:
+
+  ms@2.1.3: {}
+"#;
+
+    #[test]
+    fn pnpm_12_reads_the_project_document_and_not_pnpm_itself() {
+        let facts = graph(LOCK_PNPM_12).unwrap();
+        assert_eq!(facts.len(), 1, "{facts:?}");
+        assert_eq!(fact(&facts, "ms").scope, Scope::Shipped);
+    }
+
+    #[test]
+    fn pnpm_11_single_document_with_or_without_marker() {
+        let marked = format!("---{LOCK}");
+        assert_eq!(graph(&marked).unwrap(), graph(LOCK).unwrap());
     }
 }
